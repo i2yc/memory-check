@@ -389,10 +389,11 @@
 
   // ---------- 6. abstraction ----------
   var ABSTRACT_CATS = ["fruit", "animal", "vehicle", "clothing", "music", "tool", "vegetable", "kitchen", "furniture", "sky", "flower", "bag"];
-  function makeAbstraction(rng) {
+  function makeAbstraction(rng, exclude) {
+    exclude = exclude || [];
     var gs = sample(ABSTRACT_CATS, 2, rng);
     return gs.map(function (g) {
-      var pair = sample(GROUPS[g].ids.filter(objById), 2, rng);
+      var pair = sample(GROUPS[g].ids.filter(function (id) { return objById(id) && exclude.indexOf(id) === -1; }), 2, rng);
       var distract = sample(ABSTRACT_CATS.filter(function (x) { return x !== g; }), 5, rng);
       return { kind: "abstraction", domain: "abstraction", group: g, pair: pair, options: shuffle([g].concat(distract), rng), answer: g };
     });
@@ -431,7 +432,7 @@
     steps = steps.concat(makeAttention(rng));
     steps.push(makeSentence(rng));
     steps.push(makeCategory(rng, targets));
-    steps = steps.concat(makeAbstraction(rng));
+    steps = steps.concat(makeAbstraction(rng, targets));
     steps.push(makeDelayed(rng, targets));
     steps = steps.concat(makeOrientation(date));
     steps.forEach(function (s, i) { s.index = i; });

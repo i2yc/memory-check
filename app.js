@@ -31,8 +31,9 @@
       next: "下一题", done: "完成", confirm: "确定", undo: "退一步", clear: "清空", restart: "重新开始",
       sec: { visuospatial: "图形与顺序", naming: "认物品", memory: "记忆", attention: "注意力", language: "语言", abstraction: "找共同点", recall: "回忆", orientation: "时间与日期" },
       trailTitle: "请按顺序交替点数字和天干",
-      trailHint: "顺序是：1 → 甲 → 2 → 乙 → 3 → 丙 → 4 → 丁。点错了可以按“退一步”。",
-      trailRule: ["1", "甲", "2", "乙", "3", "丙", "4", "丁"],
+      trailHint: "从 1 开始，数字和天干轮流点，两者都按由先到后的顺序进行，点完所有格子。点错了可以按“退一步”。",
+      trailRule: ["1", "甲", "2", "乙"], trailExample: "例如：",
+      trailProgress: function (k, n) { return "你已点选（" + k + " / " + n + "）"; }, trailNone: "还没有点选",
       figureTitle: "下面哪一个图形和上面的一样？注意方向。",
       clockTitle: function (h, m) { return "请把时钟拨到 " + h + " 点" + (m === 0 ? "整" : " " + m + " 分"); },
       clockHint: "先选要拨的指针，再用手指拖动它；也可以直接点钟面上的位置。短而粗的是时针，长而细的是分针。拨好后点“确定”。",
@@ -59,7 +60,7 @@
       delTitle: "还记得刚才让您记住的 5 样东西吗？", delHint: "请从下面的图里点出那 5 样东西。点一下选中，再点一下取消。",
       selected: function (k) { return "已选 " + k + " 样"; },
       cueAsk: "要不要看一点提示？提示后才找到的东西不算分。", cueYes: "看提示", cueNo: "不用提示，结束回忆",
-      cueTitle: "提示：还没找到的东西属于这些类别", cueHint: "可以根据提示再点几样，然后点“完成”。",
+      cueTitle: "提示：原来的 5 样东西属于这些类别", cueHint: "可以根据提示再点几样，然后点“完成”。",
       o_year: "今年是哪一年？请用数字键盘输入。", o_month: "现在是几月？请输入月份的数字。", o_day: "今天是几号？请输入日期。",
       o_weekday: "今天是星期几？", o_season: "现在是什么季节？", o_daypart: "现在是一天中的哪个时段？",
       resultsTitle: "测试结果", overall: "总分",
@@ -89,8 +90,9 @@
       next: "Next", done: "Done", confirm: "Confirm", undo: "Undo", clear: "Clear", restart: "Start over",
       sec: { visuospatial: "Shapes & order", naming: "Naming", memory: "Memory", attention: "Attention", language: "Language", abstraction: "Common ideas", recall: "Recall", orientation: "Time & date" },
       trailTitle: "Tap the numbers and letters in alternating order",
-      trailHint: "The order is: 1 → A → 2 → B → 3 → C → 4 → D. If you make a mistake, tap “Undo”.",
-      trailRule: ["1", "A", "2", "B", "3", "C", "4", "D"],
+      trailHint: "Start with 1 and alternate between numbers and letters, moving forward through both, until you have tapped every button. If you make a mistake, tap “Undo”.",
+      trailRule: ["1", "A", "2", "B"], trailExample: "For example: ",
+      trailProgress: function (k, n) { return "Your taps so far (" + k + " / " + n + ")"; }, trailNone: "Nothing tapped yet",
       figureTitle: "Which figure below is the same as the one above? Watch the direction.",
       clockTitle: function (h, m) { return "Set the clock to " + h + ":" + (m < 10 ? "0" + m : m); },
       clockHint: "Choose which hand to move, then drag it with your finger, or tap a spot on the clock face. The short, thick hand is the hour hand; the long, thin hand is the minute hand. Tap “Confirm” when done.",
@@ -117,7 +119,7 @@
       delTitle: "Do you remember the 5 things you were asked to remember?", delHint: "Tap those 5 things in the pictures below. Tap to select, tap again to unselect.",
       selected: function (k) { return k + " selected"; },
       cueAsk: "Would you like a hint? Things found only after a hint don't earn points.", cueYes: "Show a hint", cueNo: "No hint — finish recall",
-      cueTitle: "Hint: the things not yet found belong to these categories", cueHint: "Use the hint to tap more things, then tap “Done”.",
+      cueTitle: "Hint: the original 5 things belong to these categories", cueHint: "Use the hint to tap more things, then tap “Done”.",
       o_year: "What year is it now? Enter it on the number pad.", o_month: "What month is it now? Enter the month as a number.", o_day: "What is today's date (day of the month)? Enter the number.",
       o_weekday: "What day of the week is it today?", o_season: "What season is it now?", o_daypart: "What part of the day is it now?",
       resultsTitle: "Your results", overall: "Overall score",
@@ -272,7 +274,9 @@
     if (st.kind === "trail") {
       var tapped = a || [];
       h += '<p class="prompt">' + esc(s.trailTitle) + "</p><p>" + esc(s.trailHint) + "</p>";
-      h += '<div class="rule">' + s.trailRule.map(esc).join(" → ") + "</div>";
+      h += '<div class="rule">' + esc(s.trailExample) + s.trailRule.map(esc).join(" → ") + " …</div>";
+      var trailTaps = tapped.map(function (i) { var n = st.nodes[i]; return n.num != null ? String(n.num) : st.letters[lang][n.li]; });
+      h += '<div class="trail-progress"><div>' + esc(s.trailProgress(tapped.length, st.order.length)) + '</div><div class="trail-taps">' + (trailTaps.length ? trailTaps.map(esc).join(" → ") : esc(s.trailNone)) + "</div></div>";
       h += '<div class="trail-grid">';
       st.nodes.forEach(function (n, i) {
         var k = tapped.indexOf(i);
@@ -378,8 +382,7 @@
         h += '<p class="prompt">' + esc(s.cueAsk) + "</p>";
         h += '<button type="button" class="btn" data-act="cue-yes">' + esc(s.cueYes) + '</button><button type="button" class="btn secondary" data-act="cue-no">' + esc(s.cueNo) + "</button>";
       } else {
-        var missed = st.targets.filter(function (id) { return d.picked.indexOf(id) === -1; });
-        var cats = missed.map(function (id) { var g = L.groupOf(id); return g ? L.GROUPS[g][lang] : ""; }).filter(Boolean);
+        var cats = st.targets.map(function (id) { var g = L.groupOf(id); return g ? L.GROUPS[g][lang] : ""; }).filter(Boolean);
         h += '<p class="prompt">' + esc(s.cueTitle) + '</p><div class="card cue-list">' + cats.map(function (c) { return "<div>• " + esc(c) + "</div>"; }).join("") + "</div><p>" + esc(s.cueHint) + "</p>";
         h += '<div class="grid-obj three">';
         st.options.forEach(function (id) {
@@ -655,9 +658,7 @@
     if (act === "del-done") {
       var d = state.answers[state.pos] || { picked: [], cued: [] };
       state.answers[state.pos] = d;
-      var missed = st.targets.filter(function (id) { return d.picked.indexOf(id) === -1; });
-      if (!missed.length) return goNext();
-      state.ui.phase = "cueask"; return render();
+            state.ui.phase = "cueask"; return render();
     }
     if (act === "cue-no") return goNext();
     if (act === "cue-yes") { state.ui.phase = "cue"; return render(); }
