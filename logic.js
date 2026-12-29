@@ -1,13 +1,14 @@
-/* Memory Check / 记忆小测 — pure logic (no DOM). Original tasks; not based on any clinical instrument. */
+/* Memory Check / 记忆小测 v2 — pure logic (no DOM).
+   Original tasks covering general cognitive areas. Not a clinical instrument and not copied from one. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MemoryLogic = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var DOMAINS = ["orientation", "memory", "attention", "calculation", "executive", "language", "visuospatial", "recall"];
+  var VERSION = 2;
+  var DOMAINS = ["visuospatial", "naming", "attention", "language", "abstraction", "recall", "orientation"];
 
-  // ---------- helpers ----------
   function mulberry32(seed) {
     var a = seed >>> 0;
     return function () {
@@ -28,8 +29,8 @@
   function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
   function sample(arr, n, rng) { return shuffle(arr, rng).slice(0, n); }
   function range(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
+  function ri(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
 
-  // ---------- item banks (original) ----------
   // Everyday objects shown as emoji.
   var OBJECTS = [
     { id: "apple", e: "🍎", zh: "苹果", en: "Apple" },
@@ -223,231 +224,198 @@
   // Drop near-duplicate umbrella so memory sets never contain two umbrellas.
   OBJECTS = OBJECTS.filter(function (o) { return o.id !== "umbrella2"; });
 
-  var CATEGORIES = [
-    { id: "fruit", items: [
-      { e: "🍎", zh: "苹果", en: "Apple" }, { e: "🍌", zh: "香蕉", en: "Banana" }, { e: "🍇", zh: "葡萄", en: "Grapes" },
-      { e: "🍐", zh: "梨", en: "Pear" }, { e: "🍊", zh: "橙子", en: "Orange" }, { e: "🍓", zh: "草莓", en: "Strawberry" },
-      { e: "🍉", zh: "西瓜", en: "Watermelon" }, { e: "🍑", zh: "桃子", en: "Peach" }
-    ]},
-    { id: "animal", items: [
-      { e: "🐶", zh: "狗", en: "Dog" }, { e: "🐱", zh: "猫", en: "Cat" }, { e: "🐰", zh: "兔子", en: "Rabbit" },
-      { e: "🐴", zh: "马", en: "Horse" }, { e: "🐮", zh: "牛", en: "Cow" }, { e: "🐷", zh: "猪", en: "Pig" },
-      { e: "🐑", zh: "羊", en: "Sheep" }, { e: "🐻", zh: "熊", en: "Bear" }
-    ]},
-    { id: "vehicle", items: [
-      { e: "🚗", zh: "汽车", en: "Car" }, { e: "🚌", zh: "公交车", en: "Bus" }, { e: "🚲", zh: "自行车", en: "Bicycle" },
-      { e: "🚂", zh: "火车", en: "Train" }, { e: "✈️", zh: "飞机", en: "Airplane" }, { e: "🚕", zh: "出租车", en: "Taxi" },
-      { e: "🚜", zh: "拖拉机", en: "Tractor" }, { e: "🛵", zh: "摩托车", en: "Scooter" }
-    ]},
-    { id: "clothing", items: [
-      { e: "👕", zh: "上衣", en: "Shirt" }, { e: "👖", zh: "裤子", en: "Pants" }, { e: "🧦", zh: "袜子", en: "Sock" },
-      { e: "👟", zh: "鞋子", en: "Shoe" }, { e: "🎩", zh: "帽子", en: "Hat" }, { e: "🧤", zh: "手套", en: "Gloves" },
-      { e: "🧣", zh: "围巾", en: "Scarf" }, { e: "👗", zh: "连衣裙", en: "Dress" }
-    ]},
-    { id: "vegetable", items: [
-      { e: "🥕", zh: "胡萝卜", en: "Carrot" }, { e: "🌽", zh: "玉米", en: "Corn" }, { e: "🥔", zh: "土豆", en: "Potato" },
-      { e: "🧅", zh: "洋葱", en: "Onion" }, { e: "🥦", zh: "西兰花", en: "Broccoli" }, { e: "🍅", zh: "番茄", en: "Tomato" },
-      { e: "🍆", zh: "茄子", en: "Eggplant" }, { e: "🥒", zh: "黄瓜", en: "Cucumber" }
-    ]},
-    { id: "tool", items: [
-      { e: "🔨", zh: "锤子", en: "Hammer" }, { e: "🔧", zh: "扳手", en: "Wrench" }, { e: "🪚", zh: "锯子", en: "Saw" },
-      { e: "🪓", zh: "斧头", en: "Axe" }, { e: "🪛", zh: "螺丝刀", en: "Screwdriver" }, { e: "✂️", zh: "剪刀", en: "Scissors" }
-    ]},
-    { id: "music", items: [
-      { e: "🎸", zh: "吉他", en: "Guitar" }, { e: "🎻", zh: "小提琴", en: "Violin" }, { e: "🥁", zh: "鼓", en: "Drum" },
-      { e: "🎺", zh: "喇叭", en: "Trumpet" }, { e: "🎹", zh: "钢琴", en: "Piano" }, { e: "🎷", zh: "萨克斯", en: "Saxophone" }
-    ]},
-    { id: "weather", items: [
-      { e: "☀️", zh: "太阳", en: "Sun" }, { e: "☁️", zh: "云", en: "Cloud" }, { e: "🌧️", zh: "雨", en: "Rain" },
-      { e: "❄️", zh: "雪花", en: "Snowflake" }, { e: "🌈", zh: "彩虹", en: "Rainbow" }, { e: "🌙", zh: "月亮", en: "Moon" }
-    ]}
-  ];
-
-  var SHAPES = ["circle", "square", "triangle", "star", "heart", "diamond", "pentagon", "hexagon", "cross", "arrow"];
-
-  var WEEKDAYS = {
-    zh: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
-    en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-  };
-  var MONTHS = {
-    zh: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-    en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-  };
-  var SEASONS = {
-    zh: ["春天", "夏天", "秋天", "冬天"],
-    en: ["Spring", "Summer", "Autumn", "Winter"]
-  };
-
-  function seasonOfMonth(m) { // m: 1-12, meteorological seasons (Northern Hemisphere convention)
-    if (m >= 3 && m <= 5) return 0;
-    if (m >= 6 && m <= 8) return 1;
-    if (m >= 9 && m <= 11) return 2;
-    return 3;
-  }
-
   function objById(id) {
     for (var i = 0; i < OBJECTS.length; i++) if (OBJECTS[i].id === id) return OBJECTS[i];
     return null;
   }
 
-  // ---------- session generation ----------
-  function makeOrientation(date, rng) {
-    var y = date.getFullYear(), m = date.getMonth() + 1, wd = date.getDay(), s = seasonOfMonth(m);
-    function opts(correct, pool, n) {
-      var others = shuffle(pool.filter(function (v) { return v !== correct; }), rng).slice(0, n - 1);
-      return shuffle([correct].concat(others), rng);
+  var WEEKDAYS = {
+    zh: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+    en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  };
+  var SEASONS = { zh: ["春天", "夏天", "秋天", "冬天"], en: ["Spring", "Summer", "Autumn", "Winter"] };
+  var DAYPARTS = { zh: ["早上", "下午", "晚上", "深夜"], en: ["Morning", "Afternoon", "Evening", "Night"] };
+  function seasonOfMonth(m) {
+    if (m >= 3 && m <= 5) return 0;
+    if (m >= 6 && m <= 8) return 1;
+    if (m >= 9 && m <= 11) return 2;
+    return 3;
+  }
+  // 5-11 morning, 12-17 afternoon, 18-22 evening, 23-4 night
+  function dayPartOfHour(h) {
+    if (h >= 5 && h <= 11) return 0;
+    if (h >= 12 && h <= 17) return 1;
+    if (h >= 18 && h <= 22) return 2;
+    return 3;
+  }
+
+  // Category groups used for memory items (so cue categories are meaningful), category tapping and abstraction.
+  var GROUPS = {
+    fruit: { zh: "水果", en: "fruit", ids: ["apple", "banana", "grapes", "pear", "peach", "cherry", "lemon", "orange", "pineapple", "strawberry", "watermelon"] },
+    animal: { zh: "动物", en: "animals", ids: ["cat", "dog", "rabbit", "turtle", "elephant", "frog", "monkey", "panda", "lion", "tiger", "bear", "horse", "cow", "pig", "sheep", "chicken", "duck", "owl", "penguin"] },
+    vehicle: { zh: "交通工具", en: "vehicles", ids: ["car", "train", "airplane", "boat", "bus", "bicycle", "rocket", "helicopter", "tractor", "ambulance"] },
+    clothing: { zh: "穿戴的衣物", en: "clothing", ids: ["hat", "sock", "glove", "scarf", "shirt", "pants", "dress", "boot", "shoe"] },
+    music: { zh: "乐器", en: "musical instruments", ids: ["guitar", "drum", "violin", "trumpet", "piano"] },
+    tool: { zh: "工具", en: "tools", ids: ["hammer", "scissors", "saw", "wrench", "screwdriver", "axe"] },
+    vegetable: { zh: "蔬菜", en: "vegetables", ids: ["carrot", "corn", "potato", "onion", "pepper", "tomato", "mushroom"] },
+    kitchen: { zh: "餐具或厨具", en: "kitchen items", ids: ["spoon", "cup", "teapot", "bowl", "chopsticks", "fork", "pot"] },
+    furniture: { zh: "家具", en: "furniture", ids: ["chair", "bed", "couch"] },
+    sky: { zh: "天上的东西", en: "things in the sky", ids: ["moon", "star", "sun", "cloud", "rainbow", "snowflake"] },
+    flower: { zh: "花", en: "flowers", ids: ["flower", "rose", "tulip"] },
+    bag: { zh: "包", en: "bags", ids: ["bag", "backpack", "suitcase"] }
+  };
+  function groupOf(id) {
+    for (var g in GROUPS) if (GROUPS[g].ids.indexOf(id) !== -1) return g;
+    return null;
+  }
+
+  // ---------- 1. visuospatial / executive ----------
+  function makeTrail(rng) {
+    // Alternate numbers and letters: 1 - A - 2 - B - 3 - C - 4 - D (Chinese: 1 - 甲 - 2 - 乙 - 3 - 丙 - 4 - 丁)
+    var nodes = [];
+    var letters = { en: ["A", "B", "C", "D"], zh: ["甲", "乙", "丙", "丁"] };
+    for (var i = 0; i < 4; i++) {
+      nodes.push({ id: "n" + (i + 1), num: i + 1 });
+      nodes.push({ id: "l" + i, li: i });
     }
-    var years = [];
-    for (var d = -4; d <= 4; d++) if (d !== 0) years.push(y + d);
-    var yearOpts = shuffle([y].concat(sample(years, 3, rng)), rng);
-    var monthOpts = opts(m, range(12).map(function (i) { return i + 1; }), 4);
-    var wdOpts = opts(wd, range(7), 4);
-    var seasonOpts = shuffle([0, 1, 2, 3], rng);
-    return [
-      { kind: "orientation", field: "year", domain: "orientation", answer: y, options: yearOpts },
-      { kind: "orientation", field: "month", domain: "orientation", answer: m, options: monthOpts },
-      { kind: "orientation", field: "weekday", domain: "orientation", answer: wd, options: wdOpts },
-      { kind: "orientation", field: "season", domain: "orientation", answer: s, options: seasonOpts }
-    ];
+    return { kind: "trail", domain: "visuospatial", nodes: shuffle(nodes, rng), order: nodes.map(function (n) { return n.id; }), letters: letters };
   }
 
-  function makeCalculation(rng) {
-    var items = [];
-    // 1) subtraction with money
-    var a = 20 + Math.floor(rng() * 30), b = 3 + Math.floor(rng() * 12);
-    items.push({ kind: "calc", domain: "calculation", op: "sub", a: a, b: b, answer: a - b, unit: "money" });
-    // 2) addition
-    var c = 6 + Math.floor(rng() * 20), d = 4 + Math.floor(rng() * 15);
-    items.push({ kind: "calc", domain: "calculation", op: "add", a: c, b: d, answer: c + d, unit: "fruit" });
-    // 3) multiplication / sharing
-    var e = 2 + Math.floor(rng() * 4), f = 3 + Math.floor(rng() * 5);
-    items.push({ kind: "calc", domain: "calculation", op: "mul", a: e, b: f, answer: e * f, unit: "eggs" });
-    // 4) change / two-step
-    var price = 2 + Math.floor(rng() * 6), count = 2 + Math.floor(rng() * 3), paid = 50;
-    items.push({ kind: "calc", domain: "calculation", op: "change", a: price, b: count, paid: paid, answer: paid - price * count, unit: "money" });
-    return items.map(function (it) {
-      var ans = it.answer;
-      var deltas = shuffle([-10, -3, -2, -1, 1, 2, 3, 10, 5, -5], rng);
-      var opts = [ans];
-      for (var i = 0; i < deltas.length && opts.length < 4; i++) {
-        var v = ans + deltas[i];
-        if (v >= 0 && opts.indexOf(v) === -1) opts.push(v);
-      }
-      it.options = shuffle(opts, rng);
-      return it;
-    });
+  var FIGURES = [
+    { id: "house", parts: [["square", 50, 66, 44, 0], ["triangle", 50, 28, 50, 0]] },
+    { id: "lolly", parts: [["circle", 50, 34, 40, 0], ["rect", 50, 74, 10, 0]] },
+    { id: "boat", parts: [["trapezoid", 50, 66, 70, 0], ["triangle", 56, 34, 40, 0]] },
+    { id: "arrowsign", parts: [["rect", 50, 74, 10, 0], ["arrow", 50, 36, 56, 0]] },
+    { id: "icecream", parts: [["triangle", 50, 68, 44, 180], ["circle", 50, 32, 40, 0]] },
+    { id: "flag", parts: [["rect", 30, 50, 8, 0], ["triangle", 58, 30, 44, 90]] },
+    { id: "snowman", parts: [["circle", 50, 68, 46, 0], ["circle", 50, 30, 30, 0]] },
+    { id: "tree", parts: [["rect", 50, 80, 12, 0], ["triangle", 50, 42, 64, 0]] }
+  ];
+  function makeFigure(rng) {
+    var chosen = sample(FIGURES, 4, rng);
+    var target = chosen[0];
+    var mirror = rng() < 0.5;
+    return { kind: "figure", domain: "visuospatial", target: target.id, mirror: mirror, options: shuffle(chosen.map(function (f) { return f.id; }), rng), answer: target.id };
   }
 
-  function makeExecutive(rng) {
-    // odd one out: 3 from one category + 1 from another
-    var cats = sample(CATEGORIES, 2, rng);
-    var same = sample(cats[0].items, 3, rng);
-    var odd = pick(cats[1].items, rng);
-    var oddItems = shuffle(same.map(function (x) { return { e: x.e, zh: x.zh, en: x.en, odd: false }; })
-      .concat([{ e: odd.e, zh: odd.zh, en: odd.en, odd: true }]), rng);
-    var oddIndex = oddItems.findIndex(function (x) { return x.odd; });
-
-    // pattern continuation: simple repeating or arithmetic patterns of shapes / numbers
-    var patterns = [];
-    var s2 = sample(SHAPES, 3, rng);
-    patterns.push({ type: "shape", seq: [s2[0], s2[1], s2[0], s2[1], s2[0]], answer: s2[1], pool: s2 });
-    patterns.push({ type: "shape", seq: [s2[0], s2[0], s2[1], s2[0], s2[0]], answer: s2[1], pool: s2 });
-    patterns.push({ type: "shape", seq: [s2[0], s2[1], s2[2], s2[0], s2[1]], answer: s2[2], pool: s2 });
-    var start = 1 + Math.floor(rng() * 4), step = 1 + Math.floor(rng() * 3);
-    patterns.push({ type: "number", seq: [start, start + step, start + 2 * step, start + 3 * step, start + 4 * step], answer: start + 5 * step, step: step });
-    var p = pick(patterns, rng);
-    var popts;
-    if (p.type === "shape") {
-      var others = shuffle(SHAPES.filter(function (s) { return s !== p.answer; }), rng).slice(0, 3);
-      popts = shuffle([p.answer].concat(others), rng);
-    } else {
-      var cand = shuffle([p.answer + 1, p.answer - 1, p.answer + p.step, p.answer - p.step, p.answer + 2, p.answer + 3, p.answer - 2], rng);
-      var no = [];
-      cand.forEach(function (v) { if (v > 0 && v !== p.answer && no.indexOf(v) === -1 && no.length < 3) no.push(v); });
-      popts = shuffle([p.answer].concat(no), rng);
-    }
-    return [
-      { kind: "odd", domain: "executive", items: oddItems, answer: oddIndex },
-      { kind: "pattern", domain: "executive", ptype: p.type, seq: p.seq, answer: p.answer, options: popts }
-    ];
+  function makeClockSet(rng) {
+    var hour = ri(rng, 1, 12);
+    var minute = pick([0, 10, 15, 20, 30, 40, 45, 50], rng);
+    return { kind: "clockset", domain: "visuospatial", hour: hour, minute: minute };
   }
 
-  function makeLanguage(rng, excludeIds) {
-    var pool = OBJECTS.filter(function (o) { return excludeIds.indexOf(o.id) === -1; });
-    var chosen = sample(pool, 3, rng);
-    return chosen.map(function (o) {
-      var distract = sample(pool.filter(function (x) { return x.id !== o.id && chosen.indexOf(x) === -1; }), 3, rng);
-      var options = shuffle([o].concat(distract), rng).map(function (x) { return x.id; });
-      return { kind: "naming", domain: "language", target: o.id, options: options, answer: o.id };
-    });
+  // ---------- 2. naming ----------
+  // Less common, clearly drawn objects.
+  var NAMING_POOL = ["elephant", "guitar", "umbrella", "scissors", "turtle", "butterfly", "candle", "anchor", "ladder", "camel_skip", "kangaroo_skip", "octopus", "snail", "helicopter", "hourglass", "magnet", "telescope_skip", "crown", "drum", "penguin", "cactus", "violin", "broom", "bucket", "saw", "axe", "kite", "trophy", "suitcase", "teapot", "mushroom", "pineapple", "owl", "crab", "whale", "tractor", "castle", "puzzle", "flashlight", "compass_skip"];
+  function makeNaming(rng, exclude) {
+    var pool = NAMING_POOL.filter(function (id) { return objById(id) && exclude.indexOf(id) === -1; });
+    return sample(pool, 3, rng).map(function (id) { return { kind: "naming", domain: "naming", target: id }; });
   }
 
-  function makeVisuospatial(rng) {
-    // shape match: target shape, choose identical among 4 (distractors are other shapes)
-    var shapes = sample(SHAPES, 4, rng);
-    var target = shapes[0];
-    var rot = Math.floor(rng() * 4) * 15;
-    // clock reading
-    var hour = 1 + Math.floor(rng() * 12);
-    var minute = pick([0, 0, 15, 30, 30, 45], rng);
-    function fmt(h, m) { return h + ":" + (m < 10 ? "0" + m : m); }
-    var correct = fmt(hour, minute);
-    var wrong = [];
-    var cands = [
-      fmt(hour % 12 + 1, minute),
-      fmt((hour + 10) % 12 + 1, minute),
-      fmt(hour, (minute + 30) % 60),
-      fmt(hour, (minute + 15) % 60),
-      fmt(minute === 0 ? hour : (hour % 12 + 1), minute === 0 ? 30 : 0),
-      // swapped hands: minute hand points to hour, hour hand roughly to minute
-      minute % 5 === 0 && minute / 5 >= 1 ? fmt(minute / 5, (hour % 12) * 5) : null
-    ];
-    shuffle(cands.filter(Boolean), rng).forEach(function (c) { if (c !== correct && wrong.indexOf(c) === -1 && wrong.length < 3) wrong.push(c); });
-    var extra = 1;
-    while (wrong.length < 3) { var c2 = fmt(extra, (extra * 10) % 60); if (c2 !== correct && wrong.indexOf(c2) === -1) wrong.push(c2); extra++; }
-    return [
-      { kind: "shape", domain: "visuospatial", target: target, rotation: rot, options: shuffle(shapes, rng), answer: target },
-      { kind: "clock", domain: "visuospatial", hour: hour, minute: minute, options: shuffle([correct].concat(wrong), rng), answer: correct }
-    ];
-  }
-
-  function makeAttention(rng) {
-    // 1) tap targets: 4x5 grid with a target symbol
-    var symbols = [
-      { t: "★", d: ["●", "▲", "■"] },
-      { t: "●", d: ["○", "◆", "▲"] },
-      { t: "♥", d: ["♦", "♣", "♠"] },
-      { t: "▲", d: ["▼", "◆", "●"] }
-    ];
-    var sym = pick(symbols, rng);
-    var cells = [];
-    var nTargets = 6;
-    var idx = shuffle(range(20), rng);
-    var targetIdx = idx.slice(0, nTargets);
-    for (var i = 0; i < 20; i++) {
-      cells.push(targetIdx.indexOf(i) !== -1 ? sym.t : pick(sym.d, rng));
-    }
-    // 2) sequence: tap numbers in order (1..6) placed randomly — like a trail
-    var nums = shuffle([1, 2, 3, 4, 5, 6], rng);
-    return [
-      { kind: "targets", domain: "attention", cells: cells, target: sym.t, targetIdx: targetIdx.slice().sort(function (a, b) { return a - b; }) },
-      { kind: "sequence", domain: "attention", nums: nums }
-    ];
-  }
-
+  // ---------- 3. memory ----------
   function makeMemory(rng) {
-    var chosen = sample(OBJECTS, 5, rng);
-    var ids = chosen.map(function (o) { return o.id; });
-    var rest = OBJECTS.filter(function (o) { return ids.indexOf(o.id) === -1; });
-    var immDistr = sample(rest, 5, rng).map(function (o) { return o.id; });
-    var rest2 = rest.filter(function (o) { return immDistr.indexOf(o.id) === -1; });
-    var delDistr = sample(rest2, 7, rng).map(function (o) { return o.id; });
-    return {
-      targets: ids,
-      immediate: { kind: "recall", domain: "memory", mode: "immediate", targets: ids, options: shuffle(ids.concat(immDistr), rng) },
-      delayed: { kind: "recall", domain: "recall", mode: "delayed", targets: ids, options: shuffle(ids.concat(delDistr), rng) },
-      study: { kind: "study", domain: null, targets: ids }
-    };
+    // one item from each of 5 different groups so category cues are distinct
+    var gkeys = sample(Object.keys(GROUPS).filter(function (g) { return GROUPS[g].ids.filter(objById).length >= 1; }), 5, rng);
+    var targets = gkeys.map(function (g) { return pick(GROUPS[g].ids.filter(objById), rng); });
+    targets = shuffle(targets, rng);
+    return targets;
+  }
+
+  // ---------- 4. attention ----------
+  function digits(rng, n) {
+    var d = [];
+    while (d.length < n) {
+      var x = ri(rng, 1, 9);
+      if (d.length && d[d.length - 1] === x) continue;
+      d.push(x);
+    }
+    return d;
+  }
+  function makeAttention(rng) {
+    var fwd = { kind: "digitspan", domain: "attention", mode: "forward", digits: digits(rng, 5) };
+    fwd.answer = fwd.digits.slice();
+    var bwd = { kind: "digitspan", domain: "attention", mode: "backward", digits: digits(rng, 4) };
+    bwd.answer = bwd.digits.slice().reverse();
+
+    // vigilance: stream of symbols; tap the big button whenever the target appears
+    var symbols = shuffle(["★", "●", "▲", "■", "♥", "◆", "✚", "☾"], rng);
+    var target = symbols[0];
+    var others = symbols.slice(1);
+    var len = 20, nT = 7;
+    var pos = sample(range(len).filter(function (i) { return i > 0; }), nT, rng);
+    var stream = [];
+    for (var i = 0; i < len; i++) stream.push(pos.indexOf(i) !== -1 ? target : pick(others, rng));
+    var vig = { kind: "vigilance", domain: "attention", stream: stream, target: target, targetPos: pos.slice().sort(function (a, b) { return a - b; }), intervalMs: 1100 };
+
+    var start = ri(rng, 60, 100);
+    var step = pick([3, 4, 6, 7], rng);
+    var seq = [];
+    for (var k = 1; k <= 5; k++) seq.push(start - k * step);
+    var serial = { kind: "serial", domain: "attention", start: start, step: step, count: 5, answer: seq };
+    return [fwd, bwd, vig, serial];
+  }
+
+  // ---------- 5. language ----------
+  var SENTENCES = [
+    { en: ["The", "little", "dog", "ran", "across", "the", "garden"], zh: ["小狗", "跑过", "花园"], den: ["cat", "quickly"], dzh: ["小猫", "慢慢"] },
+    { en: ["Grandma", "baked", "a", "sweet", "cake", "on", "Sunday"], zh: ["奶奶", "星期天", "烤了", "蛋糕"], den: ["bread", "Monday"], dzh: ["爷爷", "面包"] },
+    { en: ["We", "took", "the", "early", "train", "to", "the", "city"], zh: ["我们", "坐", "早班", "火车", "进城"], den: ["bus", "late"], dzh: ["汽车", "晚上"] },
+    { en: ["The", "children", "played", "by", "the", "river", "after", "lunch"], zh: ["午饭后", "孩子们", "在", "河边", "玩耍"], den: ["dinner", "lake"], dzh: ["晚饭后", "湖边"] },
+    { en: ["My", "neighbor", "grows", "red", "tomatoes", "every", "summer"], zh: ["邻居", "每年", "夏天", "种", "番茄"], den: ["winter", "potatoes"], dzh: ["冬天", "土豆"] }
+  ];
+  function makeSentence(rng) {
+    var idx = ri(rng, 0, SENTENCES.length - 1);
+    var s = SENTENCES[idx];
+    function tiles(words, distract) {
+      var all = words.map(function (w, i) { return { id: "w" + i, text: w, pos: i }; })
+        .concat(distract.map(function (w, i) { return { id: "d" + i, text: w, pos: -1 }; }));
+      // avoid duplicate tile texts
+      return all;
+    }
+    var en = tiles(s.en, s.den), zh = tiles(s.zh, s.dzh);
+    return { kind: "sentence", domain: "language", idx: idx, tiles: { en: shuffle(en, rng), zh: shuffle(zh, rng) }, words: { en: s.en, zh: s.zh } };
+  }
+
+  function makeCategory(rng, exclude) {
+    // tap every picture that belongs to a category, from 16 pictures (5 targets)
+    var g = pick(["animal", "fruit", "vehicle", "clothing"], rng);
+    var tIds = sample(GROUPS[g].ids.filter(function (id) { return objById(id) && exclude.indexOf(id) === -1; }), 5, rng);
+    var others = OBJECTS.map(function (o) { return o.id; }).filter(function (id) {
+      return tIds.indexOf(id) === -1 && exclude.indexOf(id) === -1 && GROUPS[g].ids.indexOf(id) === -1;
+    });
+    var d = sample(others, 11, rng);
+    return { kind: "category", domain: "language", group: g, targets: tIds, options: shuffle(tIds.concat(d), rng) };
+  }
+
+  // ---------- 6. abstraction ----------
+  var ABSTRACT_CATS = ["fruit", "animal", "vehicle", "clothing", "music", "tool", "vegetable", "kitchen", "furniture", "sky", "flower", "bag"];
+  function makeAbstraction(rng) {
+    var gs = sample(ABSTRACT_CATS, 2, rng);
+    return gs.map(function (g) {
+      var pair = sample(GROUPS[g].ids.filter(objById), 2, rng);
+      var distract = sample(ABSTRACT_CATS.filter(function (x) { return x !== g; }), 5, rng);
+      return { kind: "abstraction", domain: "abstraction", group: g, pair: pair, options: shuffle([g].concat(distract), rng), answer: g };
+    });
+  }
+
+  // ---------- 7. delayed recall ----------
+  function makeDelayed(rng, targets) {
+    var rest = OBJECTS.map(function (o) { return o.id; }).filter(function (id) { return targets.indexOf(id) === -1; });
+    var d = sample(rest, 19, rng);
+    return { kind: "delayed", domain: "recall", targets: targets, options: shuffle(targets.concat(d), rng) };
+  }
+
+  // ---------- 8. orientation ----------
+  function makeOrientation(date) {
+    var base = { domain: "orientation" };
+    return [
+      Object.assign({ kind: "orient", field: "year", input: "pad", answer: date.getFullYear() }, base),
+      Object.assign({ kind: "orient", field: "month", input: "pad", answer: date.getMonth() + 1 }, base),
+      Object.assign({ kind: "orient", field: "day", input: "pad", answer: date.getDate() }, base),
+      Object.assign({ kind: "orient", field: "weekday", input: "choice", answer: date.getDay() }, base),
+      Object.assign({ kind: "orient", field: "season", input: "choice", answer: seasonOfMonth(date.getMonth() + 1) }, base),
+      Object.assign({ kind: "orient", field: "daypart", input: "choice", answer: dayPartOfHour(date.getHours()) }, base)
+    ];
   }
 
   function generateSession(opts) {
@@ -455,54 +423,131 @@
     var seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 4294967296);
     var date = opts.date ? new Date(opts.date) : new Date();
     var rng = mulberry32(seed);
-    var mem = makeMemory(rng);
+    var targets = makeMemory(rng);
     var steps = [];
-    steps = steps.concat(makeOrientation(date, rng));
-    steps.push(mem.study);
-    steps.push(mem.immediate);
+    steps.push(makeTrail(rng), makeFigure(rng), makeClockSet(rng));
+    steps = steps.concat(makeNaming(rng, targets));
+    steps.push({ kind: "study", domain: null, targets: targets });
     steps = steps.concat(makeAttention(rng));
-    steps = steps.concat(makeCalculation(rng));
-    steps = steps.concat(makeExecutive(rng));
-    var langItems = makeLanguage(rng, mem.targets);
-    steps = steps.concat(langItems);
-    steps = steps.concat(makeVisuospatial(rng));
-    steps.push(mem.delayed);
+    steps.push(makeSentence(rng));
+    steps.push(makeCategory(rng, targets));
+    steps = steps.concat(makeAbstraction(rng));
+    steps.push(makeDelayed(rng, targets));
+    steps = steps.concat(makeOrientation(date));
     steps.forEach(function (s, i) { s.index = i; });
-    return { seed: seed, createdAt: date.toISOString(), targets: mem.targets, steps: steps };
+    return { version: VERSION, seed: seed, createdAt: date.toISOString(), targets: targets, steps: steps };
   }
 
   // ---------- scoring ----------
-  // answers: array parallel to session.steps
-  //  - single choice kinds: the chosen option value (or index for "odd")
-  //  - recall: array of selected ids
-  //  - targets: array of tapped cell indexes
-  //  - sequence: array of numbers in the order tapped
-  //  - study: ignored
-  function scoreTargets(step, tapped) {
-    tapped = tapped || [];
-    var uniq = [];
-    tapped.forEach(function (i) { if (uniq.indexOf(i) === -1) uniq.push(i); });
-    var hits = 0, wrong = 0;
-    uniq.forEach(function (i) { if (step.targetIdx.indexOf(i) !== -1) hits++; else wrong++; });
-    var n = step.targetIdx.length;
-    return Math.max(0, Math.min(n, hits - wrong)) / n;
+  function arrEq(a, b) {
+    if (!Array.isArray(a) || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
   }
-  function scoreSequence(step, order) {
-    order = order || [];
-    // count positions that follow ascending order correctly: longest correct prefix + credit for correct pairs
-    var expected = [1, 2, 3, 4, 5, 6];
+  function scoreTrail(step, tapped) {
+    tapped = (tapped || []).map(function (x) { return typeof x === "number" ? (step.nodes[x] ? step.nodes[x].id : null) : x; });
+    var n = step.order.length;
     var correct = 0;
-    for (var i = 0; i < expected.length; i++) if (order[i] === expected[i]) correct++;
-    return correct / expected.length;
+    for (var i = 0; i < n; i++) if (tapped[i] === step.order[i]) correct++;
+    if (arrEq(tapped, step.order)) return 2;
+    // count correct transitions as well
+    var trans = 0;
+    for (var j = 1; j < tapped.length; j++) {
+      var p = step.order.indexOf(tapped[j - 1]);
+      if (p !== -1 && step.order[p + 1] === tapped[j]) trans++;
+    }
+    if (correct >= n - 2 || trans >= n - 3) return 1;
+    return 0;
   }
-  function scoreRecall(step, selected) {
-    selected = selected || [];
+  function angDiff(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+  function scoreClock(step, a) {
+    if (!a || a.hourPos == null || a.minutePos == null) return 0;
+    var pts = 0;
+    var targetMinAngle = step.minute * 6;
+    var targetHourAngle = ((step.hour % 12) + step.minute / 60) * 30;
+    if (angDiff(a.minutePos * 30, targetMinAngle) <= 0.01) pts++;
+    if (angDiff(a.hourPos * 15, targetHourAngle) <= 15.01) pts++;
+    return pts;
+  }
+  function lev(a, b) {
+    var dp = [];
+    for (var i = 0; i <= a.length; i++) { dp.push([i]); }
+    for (var j = 1; j <= b.length; j++) dp[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return dp[a.length][b.length];
+  }
+  function scoreDigits(step, entered) {
+    entered = (entered || []).map(Number);
+    var ans = step.answer;
+    var full = step.mode === "forward" ? 1 : 2;
+    if (arrEq(entered, ans)) return full;
+    if (step.mode === "backward" && entered.length && lev(entered, ans) === 1) return 1;
+    return 0;
+  }
+  function scoreVigilance(step, taps) {
+    taps = taps || [];
+    var hits = 0, fa = 0;
+    step.stream.forEach(function (s, i) {
+      var tapped = taps.indexOf(i) !== -1;
+      if (s === step.target && tapped) hits++;
+      if (s !== step.target && tapped) fa++;
+    });
+    var n = step.targetPos.length;
+    if (hits >= n - 1 && fa <= 1) return 1;
+    return 0;
+  }
+  function scoreSerial(step, entered) {
+    entered = entered || [];
+    var correct = 0;
+    for (var i = 0; i < step.count; i++) {
+      var v = Number(entered[i]);
+      if (entered[i] == null || entered[i] === "" || isNaN(v)) continue;
+      var prev = i === 0 ? step.start : Number(entered[i - 1]);
+      if (isNaN(prev)) prev = step.answer[i - 1];
+      if (v === step.answer[i] || v === prev - step.step) correct++;
+    }
+    if (correct >= 4) return 2;
+    if (correct >= 2) return 1;
+    return 0;
+  }
+  function scoreSentence(step, a, lang) {
+    // a: { en: [tileIds], zh: [tileIds] } or array (legacy for current lang)
+    lang = lang === "zh" ? "zh" : "en";
+    var ids = a && !Array.isArray(a) ? (a[lang] || []) : (a || []);
+    var tiles = step.tiles[lang];
+    var words = ids.map(function (id) { var t = tiles.filter(function (x) { return x.id === id; })[0]; return t ? t.text : ""; });
+    var target = step.words[lang];
+    if (arrEq(words, target)) return 2;
+    var d = lev(words, target);
+    if (d <= 2 && words.length) return 1;
+    return 0;
+  }
+  function scoreCategory(step, sel) {
+    sel = sel || [];
     var hits = 0, wrong = 0;
-    selected.forEach(function (id) { if (step.targets.indexOf(id) !== -1) hits++; else wrong++; });
-    return { hits: hits, wrong: wrong, points: Math.max(0, hits - wrong) };
+    sel.forEach(function (id) { if (step.targets.indexOf(id) !== -1) hits++; else wrong++; });
+    var net = hits - wrong;
+    if (net >= step.targets.length) return 1;
+    if (net >= step.targets.length - 2) return 0.5;
+    return 0;
+  }
+  // delayed: a = { picked: [ids], cued: [ids] }
+  function scoreDelayed(step, a) {
+    a = a || {};
+    var picked = a.picked || [];
+    var hits = 0, wrong = 0;
+    picked.forEach(function (id) { if (step.targets.indexOf(id) !== -1) hits++; else wrong++; });
+    return { hits: hits, wrong: wrong, cued: (a.cued || []).length, points: Math.max(0, Math.min(step.targets.length, hits - wrong)) };
+  }
+  function scoreNaming(step, a) {
+    if (!a) return 0;
+    if (a.correct === true) return 1;
+    return 0;
   }
 
-  function scoreSession(session, answers) {
+  function scoreSession(session, answers, lang) {
     var domains = {};
     DOMAINS.forEach(function (d) { domains[d] = { earned: 0, max: 0 }; });
     var detail = [];
@@ -511,21 +556,18 @@
       var earned = 0, max = 0;
       switch (step.kind) {
         case "study": return;
-        case "orientation":
-        case "calc":
-        case "naming":
-        case "shape":
-        case "clock":
-        case "pattern":
-          max = 1; earned = a === step.answer ? 1 : 0; break;
-        case "odd":
-          max = 1; earned = a === step.answer ? 1 : 0; break;
-        case "recall":
-          max = step.targets.length; earned = scoreRecall(step, a).points; break;
-        case "targets":
-          max = 2; earned = 2 * scoreTargets(step, a); break;
-        case "sequence":
-          max = 2; earned = 2 * scoreSequence(step, a); break;
+        case "trail": max = 2; earned = scoreTrail(step, a); break;
+        case "figure": max = 1; earned = a === step.answer ? 1 : 0; break;
+        case "clockset": max = 2; earned = scoreClock(step, a); break;
+        case "naming": max = 1; earned = scoreNaming(step, a); break;
+        case "digitspan": max = step.mode === "forward" ? 1 : 2; earned = scoreDigits(step, a); break;
+        case "vigilance": max = 1; earned = scoreVigilance(step, a); break;
+        case "serial": max = 2; earned = scoreSerial(step, a); break;
+        case "sentence": max = 2; earned = scoreSentence(step, a, lang); break;
+        case "category": max = 1; earned = scoreCategory(step, a); break;
+        case "abstraction": max = 1; earned = a === step.answer ? 1 : 0; break;
+        case "delayed": max = 5; earned = scoreDelayed(step, a).points; break;
+        case "orient": max = 1; earned = (a !== undefined && a !== null && a !== "" && Number(a) === step.answer) ? 1 : 0; break;
       }
       domains[step.domain].earned += earned;
       domains[step.domain].max += max;
@@ -540,7 +582,7 @@
     });
     total = Math.round(total * 10) / 10;
     var ratio = totalMax ? total / totalMax : 0;
-    return { total: total, max: totalMax, ratio: ratio, band: bandFor(ratio), domains: domains, detail: detail };
+    return { version: VERSION, total: total, max: totalMax, ratio: ratio, band: bandFor(ratio), domains: domains, detail: detail };
   }
 
   function levelFor(r) {
@@ -553,19 +595,23 @@
     if (r >= 0.6) return "mixed";
     return "discuss";
   }
+  function detectLang(navLang) { return /^zh/i.test(String(navLang || "")) ? "zh" : "en"; }
 
-  function detectLang(navLang) {
-    return /^zh/i.test(String(navLang || "")) ? "zh" : "en";
-  }
+  // Loose self-check for naming: normalize typed/tapped answer. Here naming is self-marked by the user
+  // after seeing the correct name, so no string matching is needed.
 
   return {
+    VERSION: VERSION,
     DOMAINS: DOMAINS,
     OBJECTS: OBJECTS,
+    GROUPS: GROUPS,
+    FIGURES: FIGURES,
     WEEKDAYS: WEEKDAYS,
-    MONTHS: MONTHS,
     SEASONS: SEASONS,
-    SHAPES: SHAPES,
+    DAYPARTS: DAYPARTS,
     seasonOfMonth: seasonOfMonth,
+    dayPartOfHour: dayPartOfHour,
+    groupOf: groupOf,
     objById: objById,
     generateSession: generateSession,
     scoreSession: scoreSession,
