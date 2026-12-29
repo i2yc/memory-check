@@ -185,3 +185,12 @@ p { margin: 8px 0; }
 .rule { font-size: 23px; }
 .trail-progress { border: 2px solid #93c5fd; background: #eff6ff; border-radius: 14px; padding: 10px 12px; margin: 8px 0 12px; text-align: center; font-size: 20px; }
 .trail-taps { font-size: 26px; font-weight: 800; margin-top: 2px; }
+
+.age-choices .choice { min-height: 76px; font-size: 25px; }
+.age-required { text-align: center; font-weight: 700; }
+.age-result { text-align: center; font-weight: 800; }
+.choices.abstract-custom .choice { font-size: 22px; min-height: 64px; }
+.trail-grid button { min-width: 0; padding: 0; }
+.study .item.compact { padding: 6px 4px; }
+.age-choices .choice { font-size: 23px; padding: 10px 4px; }
+.choice svg.grid-pattern { width: 112px; height: 112px; max-width: 100%; }

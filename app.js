@@ -18,7 +18,14 @@
   var T = {
     zh: {
       brand: "记忆小测", langBtn: "English", title: "记忆小测",
-      subtitle: "给长辈自己在手机上完成的认知小练习，大约 10–15 分钟。全部用手指点选，不用打字，也不用说话。",
+      subtitle: "适合成年人自己在手机上完成的认知小练习，大约 10–15 分钟。全部用手指点选，不用打字，也不用说话。",
+            ageTitle: "请选择您的年龄段",
+      ageNote: "题目难度会根据年龄段调整，并记住您这次的选择。",
+      ageRequired: "请先选择年龄段，再开始测试。",
+      ageShown: "年龄段",
+      ageNone: "未记录年龄段",
+      ageCompare: "不同年龄段的分数不能直接比较。年龄分级没有经过临床验证。",
+      figureRotate: "把上面的图形顺时针转 90 度（向右转四分之一圈），会变成下面哪一个？",
       start: "开始测试", history: "查看以往记录",
       eduTitle: "您一共上过几年学？（可不填）",
       eduNote: "这一项只显示在结果里，不会改变分数。",
@@ -37,30 +44,37 @@
       figureTitle: "下面哪一个图形和上面的一样？注意方向。",
       clockTitle: function (h, m) { return "请把时钟拨到 " + h + " 点" + (m === 0 ? "整" : " " + m + " 分"); },
       clockHint: "先选要拨的指针，再用手指拖动它；也可以直接点钟面上的位置。短而粗的是时针，长而细的是分针。拨好后点“确定”。",
+      ageLabel: function (a) { return ({ "18-39": "18–39 岁", "40-49": "40–49 岁", "50-59": "50–59 岁", "60+": "60 岁及以上" })[a] || ""; },
+      clockShift: function (h, m, d) {
+        var tm = function (x, y) { return x + " 点" + (y === 0 ? "整" : " " + y + " 分"); };
+        var abs = Math.abs(d);
+        var dur = abs < 60 ? abs + " 分钟" : "1 小时 " + (abs - 60) + " 分钟";
+        return "现在是 " + tm(h, m) + "。请把时钟拨到 " + dur + (d > 0 ? "以后" : "以前") + "的时间";
+      },
       hourHand: "拨时针（短）", minuteHand: "拨分针（长）",
       namingTitle: "这是什么？请在心里说出它的名字。",
       namingShow: "想好了，看答案",
       namingAnswer: function (n) { return "答案是：" + n; },
       namingAsk: "您刚才想到的是这个名字吗？",
       namingYes: "是，我想对了", namingNo: "不是，我没想对",
-      studyTitle: "请记住下面这 5 样东西", studyHint: "仔细看，最后还会问您。看完后点“我记住了”。", studyBtn: "我记住了",
+      studyTitle: "请记住下面这些东西", studyHint: "仔细看，最后还会问您。看完后点“我记住了”。", studyBtn: "我记住了",
       fwdTitle: "记住这些数字，然后按同样的顺序输入",
       bwdTitle: "记住这些数字，然后按相反的顺序输入",
       watch: "请看数字", ready: "准备好了，开始",
       enterSame: "请按刚才的顺序输入数字", enterRev: "请按相反的顺序输入数字（从最后一个开始）",
       vigTitle: function (s) { return "看到 " + s + " 出现时，马上点下面的大按钮"; },
       vigHint: "其他图形出现时不要点。", vigStart: "开始", vigTap: "点这里！", vigWait: "准备…",
-      serialTitle: function (s, k) { return "从 " + s + " 开始，每次减 " + k + "，一共减 5 次"; },
+      serialTitle: function (s, k, n) { return "从 " + s + " 开始，每次减 " + k + "，一共减 " + (n || 5) + " 次"; },
       serialHint: "每次把减出来的得数输入进去，再点“确定”。",
       serialStep: function (i) { return "第 " + i + " 次"; },
       sentShow: "请记住这个句子", sentReady: "记住了，继续",
       sentTitle: "请按原来的顺序点词语，把句子拼回来", sentHint: "有些词语不是句子里的，不要点。点错了可以按“退一步”。",
       catTitle: function (g) { return "请点出所有的" + g; }, catHint: "点一下选中，再点一下取消。选好后点“完成”。",
       absTitle: "这两样东西有什么共同点？",
-      delTitle: "还记得刚才让您记住的 5 样东西吗？", delHint: "请从下面的图里点出那 5 样东西。点一下选中，再点一下取消。",
+      delTitle: "还记得刚才让您记住的那些东西吗？", delHint: "请从下面的图里点出那些东西。点一下选中，再点一下取消。",
       selected: function (k) { return "已选 " + k + " 样"; },
       cueAsk: "要不要看一点提示？提示后才找到的东西不算分。", cueYes: "看提示", cueNo: "不用提示，结束回忆",
-      cueTitle: "提示：原来的 5 样东西属于这些类别", cueHint: "可以根据提示再点几样，然后点“完成”。",
+      cueTitle: "提示：原来的那些东西属于这些类别", cueHint: "可以根据提示再点几样，然后点“完成”。",
       o_year: "今年是哪一年？请用数字键盘输入。", o_month: "现在是几月？请输入月份的数字。", o_day: "今天是几号？请输入日期。",
       o_weekday: "今天是星期几？", o_season: "现在是什么季节？", o_daypart: "现在是一天中的哪个时段？",
       resultsTitle: "测试结果", overall: "总分",
@@ -77,7 +91,14 @@
     },
     en: {
       brand: "Memory Check", langBtn: "中文", title: "Memory Check",
-      subtitle: "A cognitive exercise older adults can do alone on a phone, about 10–15 minutes. Everything is tap-based — no typing and no speaking needed.",
+      subtitle: "A cognitive exercise adults can do on their own phone, about 10–15 minutes. Everything is tap-based — no typing and no speaking needed.",
+            ageTitle: "Choose your age group",
+      ageNote: "The difficulty changes with your age group. Your choice will be remembered.",
+      ageRequired: "Choose an age group before starting.",
+      ageShown: "Age group",
+      ageNone: "Age group not recorded",
+      ageCompare: "Scores from different age groups cannot be compared directly. The age levels are not clinically validated.",
+      figureRotate: "If the figure above is turned 90 degrees clockwise (a quarter turn to the right), which one below would it become?",
       start: "Start", history: "Past results",
       eduTitle: "How many years of school did you complete? (optional)",
       eduNote: "This is only shown on your results. It does not change the score.",
@@ -96,30 +117,36 @@
       figureTitle: "Which figure below is the same as the one above? Watch the direction.",
       clockTitle: function (h, m) { return "Set the clock to " + h + ":" + (m < 10 ? "0" + m : m); },
       clockHint: "Choose which hand to move, then drag it with your finger, or tap a spot on the clock face. The short, thick hand is the hour hand; the long, thin hand is the minute hand. Tap “Confirm” when done.",
+      ageLabel: function (a) { return ({ "18-39": "18–39", "40-49": "40–49", "50-59": "50–59", "60+": "60 or older" })[a] || ""; },
+      clockShift: function (h, m, d) {
+        var abs = Math.abs(d);
+        var dur = abs < 60 ? abs + " minutes" : "1 hour and " + (abs - 60) + " minutes";
+        return "It is " + h + ":" + (m < 10 ? "0" + m : m) + ". Set the clock to " + dur + (d > 0 ? " later" : " earlier");
+      },
       hourHand: "Move hour hand (short)", minuteHand: "Move minute hand (long)",
       namingTitle: "What is this? Think of its name.",
       namingShow: "I've thought of it — show the answer",
       namingAnswer: function (n) { return "The answer is: " + n; },
       namingAsk: "Is that the name you thought of?",
       namingYes: "Yes, I got it right", namingNo: "No, I didn't",
-      studyTitle: "Please remember these 5 things", studyHint: "Look carefully — you will be asked about them at the end. Then tap “I remember”.", studyBtn: "I remember",
+      studyTitle: "Please remember these things", studyHint: "Look carefully — you will be asked about them at the end. Then tap “I remember”.", studyBtn: "I remember",
       fwdTitle: "Remember these numbers, then enter them in the same order",
       bwdTitle: "Remember these numbers, then enter them in reverse order",
       watch: "Watch the numbers", ready: "I'm ready — start",
       enterSame: "Enter the numbers in the same order", enterRev: "Enter the numbers in reverse order (starting from the last one)",
       vigTitle: function (s) { return "Whenever " + s + " appears, tap the big button right away"; },
       vigHint: "Do not tap for any other shape.", vigStart: "Start", vigTap: "Tap here!", vigWait: "Get ready…",
-      serialTitle: function (s, k) { return "Start at " + s + " and subtract " + k + " each time, 5 times"; },
+      serialTitle: function (s, k, n) { return "Start at " + s + " and subtract " + k + " each time, " + (n || 5) + " times"; },
       serialHint: "Enter each answer on the number pad, then tap “Confirm”.",
       serialStep: function (i) { return "Subtraction " + i; },
       sentShow: "Please remember this sentence", sentReady: "I remember it — continue",
       sentTitle: "Put the sentence back together by tapping the words in order", sentHint: "Some words are not from the sentence — don't tap those. If you make a mistake, tap “Undo”.",
       catTitle: function (g) { return "Tap every picture that shows " + g; }, catHint: "Tap to select, tap again to unselect. Then tap “Done”.",
       absTitle: "What do these two things have in common?",
-      delTitle: "Do you remember the 5 things you were asked to remember?", delHint: "Tap those 5 things in the pictures below. Tap to select, tap again to unselect.",
+      delTitle: "Do you remember the things you were asked to remember?", delHint: "Tap those things in the pictures below. Tap to select, tap again to unselect.",
       selected: function (k) { return k + " selected"; },
       cueAsk: "Would you like a hint? Things found only after a hint don't earn points.", cueYes: "Show a hint", cueNo: "No hint — finish recall",
-      cueTitle: "Hint: the original 5 things belong to these categories", cueHint: "Use the hint to tap more things, then tap “Done”.",
+      cueTitle: "Hint: the original things belong to these categories", cueHint: "Use the hint to tap more things, then tap “Done”.",
       o_year: "What year is it now? Enter it on the number pad.", o_month: "What month is it now? Enter the month as a number.", o_day: "What is today's date (day of the month)? Enter the number.",
       o_weekday: "What day of the week is it today?", o_season: "What season is it now?", o_daypart: "What part of the day is it now?",
       resultsTitle: "Your results", overall: "Overall score",
@@ -137,7 +164,7 @@
   };
 
   var lang = loadLang();
-  var state = { screen: "home", session: null, answers: [], pos: 0, result: null, confirmClear: false, confirmQuit: false, education: null, ui: {} };
+  var state = { ageGroup: null, screen: "home", session: null, answers: [], pos: 0, result: null, confirmClear: false, confirmQuit: false, education: null, ui: {} };
   var timers = [];
 
   function loadLang() {
@@ -177,6 +204,16 @@
     var inner = f.parts.map(partSvg).join("");
     var tr = mirror ? ' transform="translate(100 0) scale(-1 1)"' : "";
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"' + tr + ">" + inner + "</g></svg>";
+  }
+
+  function gridSvg(cells, n) {
+    var size = 84 / n;
+    var out = '<svg viewBox="0 0 100 100" class="grid-pattern" aria-hidden="true">';
+    for (var i = 0; i < n * n; i++) {
+      var on = cells.indexOf(i) !== -1;
+      out += '<rect x="' + (8 + (i % n) * size).toFixed(2) + '" y="' + (8 + Math.floor(i / n) * size).toFixed(2) + '" width="' + size.toFixed(2) + '" height="' + size.toFixed(2) + '" fill="' + (on ? "#1d4ed8" : "#ffffff") + '" stroke="#374151" stroke-width="1.5"/>';
+    }
+    return out + "</svg>";
   }
 
   function clockSvg(hourPos, minutePos, active) {
@@ -235,6 +272,11 @@
   function renderHome() {
     var s = t();
     var h = "<h1>" + esc(s.title) + '</h1><p class="lead">' + esc(s.subtitle) + "</p>";
+    h += '<div class="card age-card"><strong>' + esc(s.ageTitle) + '</strong><div class="choices two age-choices">';
+    L.AGE_GROUPS.forEach(function (a) {
+      h += '<button type="button" class="choice' + (state.ageGroup === a ? " selected" : "") + '" data-age="' + a + '" aria-pressed="' + (state.ageGroup === a) + '">' + esc(s.ageLabel(a)) + "</button>";
+    });
+    h += '</div><p class="note">' + esc(s.ageNote) + "</p></div>";
     h += '<div class="card"><strong>' + esc(s.howTitle) + "</strong><ul>" + s.how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
     h += '<div class="card"><strong>' + esc(s.eduTitle) + '</strong><div class="choices two edu">';
     EDU.forEach(function (e) {
@@ -243,7 +285,8 @@
     h += '</div><p class="note">' + esc(s.eduNote) + "</p></div>";
     h += disclaimerHtml();
     h += '<p class="note">' + esc(s.privacy) + "</p>";
-    h += '<button type="button" class="btn" data-act="start">' + esc(s.start) + "</button>";
+    if (!state.ageGroup) h += '<p class="note age-required">' + esc(s.ageRequired) + "</p>";
+    h += '<button type="button" class="btn" data-act="start"' + (state.ageGroup ? "" : " disabled") + '>' + esc(s.start) + "</button>";
     h += '<button type="button" class="btn secondary" data-act="history">' + esc(s.history) + "</button>";
     app.innerHTML = h;
   }
@@ -287,13 +330,18 @@
       h += '<button type="button" class="btn secondary" data-act="undo"' + (tapped.length ? "" : " disabled") + ">" + esc(s.undo) + "</button>";
       h += '<button type="button" class="btn" data-act="next"' + (tapped.length >= st.order.length ? "" : " disabled") + ">" + esc(s.done) + "</button>";
     } else if (st.kind === "figure") {
+      if (st.patterns) {
+        h += '<p class="prompt">' + esc(st.turn ? s.figureRotate : s.figureTitle) + '</p><div class="shape-box">' + gridSvg(st.shown, st.gridSize) + '</div><div class="choices two">';
+        st.options.forEach(function (o) { h += choiceBtn(o, gridSvg(st.patterns[o], st.gridSize), false); });
+      } else {
       h += '<p class="prompt">' + esc(s.figureTitle) + '</p><div class="shape-box">' + figureSvg(st.target, st.mirror) + '</div><div class="choices two">';
       st.options.forEach(function (o) { h += choiceBtn(o, figureSvg(o, st.mirror), false); });
+      }
       h += "</div>";
     } else if (st.kind === "clockset") {
       var c = a || { hourPos: null, minutePos: null };
       var active = ui.hand || "hour";
-      h += '<p class="prompt">' + esc(s.clockTitle(st.hour, st.minute)) + "</p>";
+      h += '<p class="prompt">' + esc(st.delta ? s.clockShift(st.fromHour, st.fromMinute, st.delta) : s.clockTitle(st.hour, st.minute)) + "</p>";
       h += '<div class="choices two hands"><button type="button" class="choice' + (active === "hour" ? " selected" : "") + '" data-hand="hour">' + esc(s.hourHand) + '</button><button type="button" class="choice' + (active === "minute" ? " selected" : "") + '" data-hand="minute">' + esc(s.minuteHand) + "</button></div>";
       h += '<div class="clock-box">' + clockSvg(c.hourPos, c.minutePos, active) + "</div>";
       h += '<p class="note">' + esc(s.clockHint) + "</p>";
@@ -311,7 +359,7 @@
       h += '<p class="prompt">' + esc(s.studyTitle) + '</p><p>' + esc(s.studyHint) + '</p><div class="study">';
       st.targets.forEach(function (id, k) {
         var ob = L.objById(id);
-        h += '<div class="item' + (k === 4 ? " wide" : "") + '"><div class="emoji">' + ob.e + '</div><div class="name">' + esc(nameOf(ob)) + "</div></div>";
+        h += '<div class="item' + (k === st.targets.length - 1 && st.targets.length % 2 === 1 ? " wide" : "") + '"><div class="emoji">' + ob.e + '</div><div class="name">' + esc(nameOf(ob)) + "</div></div>";
       });
       h += '</div><button type="button" class="btn" data-act="next">' + esc(s.studyBtn) + "</button>";
     } else if (st.kind === "digitspan") {
@@ -336,7 +384,7 @@
       }
     } else if (st.kind === "serial") {
       var ent = a || [];
-      h += '<p class="prompt">' + esc(s.serialTitle(st.start, st.step)) + "</p><p>" + esc(s.serialHint) + "</p>";
+      h += '<p class="prompt">' + esc(s.serialTitle(st.start, st.step, st.count)) + "</p><p>" + esc(s.serialHint) + "</p>";
       h += '<div class="serial-row"><span class="start-num">' + st.start + "</span>" + ent.map(function (v) { return '<span class="arrow">→</span><span class="entered">' + esc(v) + "</span>"; }).join("") + (ent.length < st.count ? '<span class="arrow">→</span><span class="entered pending">' + esc(ui.entry || "?") + "</span>" : "") + "</div>";
       h += '<div class="counter">' + esc(s.serialStep(Math.min(ent.length + 1, st.count))) + "</div>";
       h += padHtml(ui.entry || "");
@@ -367,8 +415,8 @@
     } else if (st.kind === "abstraction") {
       h += '<p class="prompt">' + esc(s.absTitle) + '</p><div class="pair">';
       st.pair.forEach(function (id) { var ob = L.objById(id); h += '<div class="pair-item"><div class="emoji">' + ob.e + '</div><div class="name">' + esc(nameOf(ob)) + "</div></div>"; });
-      h += '</div><div class="choices two">';
-      st.options.forEach(function (g) { h += choiceBtn(g, esc(L.GROUPS[g][lang]), false); });
+      h += '</div><div class="choices ' + (st.custom ? "abstract-custom" : "two") + '">';
+      st.options.forEach(function (g) { var lab = st.custom ? L.CONCEPTS[g] : L.GROUPS[g]; h += choiceBtn(g, esc(lab[lang]), false, null); });
       h += "</div>";
     } else if (st.kind === "delayed") {
       var d = a || { picked: [], cued: [] };
@@ -439,6 +487,7 @@
     h += '<div class="card"><div class="muted" style="text-align:center;font-weight:700">' + esc(s.overall) + '</div>';
     h += '<div class="score-big">' + r.total + " <small>/ " + r.max + "</small></div>";
     h += '<div class="band ' + r.band + '">' + esc(s.band[r.band]) + "</div>";
+    if (state.session && state.session.ageGroup) h += '<p class="age-result">' + esc(s.ageShown) + (lang === "zh" ? "：" : ": ") + esc(s.ageLabel(state.session.ageGroup)) + '</p><p class="note" style="text-align:center">' + esc(s.ageCompare) + "</p>";
     if (state.education && state.education !== "skip") h += '<p class="note" style="text-align:center">' + esc(s.eduShown) + ": " + esc(eduLabel(state.education)) + "</p>";
     if (r.cued) h += '<p class="note" style="text-align:center">' + esc(s.cuedNote(r.cued)) + "</p>";
     h += "</div>";
@@ -459,6 +508,7 @@
         var max = e.max != null ? e.max : 29;
         var old = e.version !== 2;
         return '<li><div class="when">' + esc(fmtDate(e.date)) + (old ? ' <span class="tag-old">' + esc(s.oldVersion) + "</span>" : "") + "</div><div>" + esc(s.overall) + ": " + esc(e.total) + " / " + esc(max) + '</div><div class="lvl ' + esc(e.band || "") + '">' + esc(s.band[e.band] || "") + "</div>" +
+          (e.ageGroup && s.ageLabel(e.ageGroup) ? '<div class="note">' + esc(s.ageShown) + (lang === "zh" ? "：" : ": ") + esc(s.ageLabel(e.ageGroup)) + "</div>" : '<div class="note">' + esc(s.ageNone) + "</div>") +
           (e.education && e.education !== "skip" ? '<div class="note">' + esc(s.eduShown) + ": " + esc(eduLabel(e.education)) + "</div>" : "") + "</li>";
       }).join("") + "</ul>";
     }
@@ -529,8 +579,9 @@
 
   // ---------- flow ----------
   function startTest() {
+    if (!state.ageGroup || L.AGE_GROUPS.indexOf(state.ageGroup) === -1) { state.screen = "home"; render(); return; }
     clearTimers();
-    state.session = L.generateSession({});
+    state.session = L.generateSession({ ageGroup: state.ageGroup });
     state.answers = state.session.steps.map(function () { return undefined; });
     state.pos = 0;
     state.result = null;
@@ -549,7 +600,7 @@
     var hist = readHistory();
     var doms = {};
     L.DOMAINS.forEach(function (d) { doms[d] = { earned: r.domains[d].earned, max: r.domains[d].max }; });
-    hist.push({ version: 2, date: new Date().toISOString(), total: r.total, max: r.max, band: r.band, domains: doms, seed: state.session.seed, education: state.education || null, lang: lang });
+    hist.push({ version: 2, date: new Date().toISOString(), total: r.total, max: r.max, band: r.band, domains: doms, seed: state.session.seed, education: state.education || null, ageGroup: state.session.ageGroup, lang: lang });
     if (hist.length > 100) hist = hist.slice(hist.length - 100);
     writeHistory(hist);
     state.screen = "results";
@@ -573,7 +624,7 @@
         state.ui.phase = "blank"; render();
         i++;
         later(showOne, 300);
-      }, 1000);
+      }, st.displayMs || 1000);
     }
     showOne();
   }
@@ -619,6 +670,17 @@
     var el = ev.target.closest("button");
     if (!el || !app.contains(el) || el.disabled) return;
     var act = el.getAttribute("data-act");
+    if (el.hasAttribute("data-age")) {
+      var chosenAge = el.getAttribute("data-age");
+      if (L.AGE_GROUPS.indexOf(chosenAge) !== -1) {
+        state.ageGroup = chosenAge;
+        try { localStorage.setItem("memoryCheck.ageGroup", chosenAge); } catch (e) {}
+      }
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+      return;
+    }
     if (el.hasAttribute("data-edu")) { var e = el.getAttribute("data-edu"); state.education = state.education === e ? null : e; return render(); }
     if (act === "start") return startTest();
     if (act === "history") { state.confirmClear = false; state.screen = "history"; return render(); }
@@ -712,6 +774,10 @@
     render();
   });
 
+  try {
+    var savedAge = localStorage.getItem("memoryCheck.ageGroup");
+    if (L.AGE_GROUPS.indexOf(savedAge) !== -1) state.ageGroup = savedAge;
+  } catch (e) {}
   render();
 
   window.MemoryCheckApp = {
